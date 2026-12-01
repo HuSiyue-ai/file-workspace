@@ -5,6 +5,7 @@ import markedCjkFriendly from '../../vendor/cjk/index.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const imageUrl = href => /^https?:\/\//i.test(href) ? href : '/markdown-resource?path=' + encodeURIComponent(href);
+const inlineFormattingTag = /^<\/?(?:small|sub|sup|mark|kbd|u|s|strong|em|b|i|del|ins|abbr)[ \t]*>$/i;
 
 // Marked handles fenced/inline code before math; source offsets belong to whole rendered blocks.
 export function markdownHtml(source, sanitizeHtml = escape) {
@@ -25,7 +26,11 @@ export function markdownHtml(source, sanitizeHtml = escape) {
       },
     },
     renderer: {
-      html({text}) { return sanitizeHtml(text); },
+      html({text}) {
+        // Marked emits opening and closing inline tags as separate tokens.
+        // Sanitizing each token would close an opening tag before its content.
+        return inlineFormattingTag.test(text) ? text : sanitizeHtml(text);
+      },
       heading({tokens, text, depth}) {
         const base = text.toLowerCase().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-|-$/g, '') || 'heading';
         const count = slugs.get(base) || 0; slugs.set(base, count + 1);
@@ -49,7 +54,7 @@ export function markdownHtml(source, sanitizeHtml = escape) {
         tokenizer(src) {
           const match = /^(?:\$(?![\s$])((?:\\.|[^\\$\n])+?)\$(?!\d)|\\\(([^\n]*?)\\\))/.exec(src);
           if (match && (match[1] == null || match[1].trim() === match[1])) return {type:'inlineMath', raw:match[0], text:match[1] ?? match[2]};
-        }, renderer:token=>math(token.text,false)},
+        }, renderer:token=>`<span class="markdown-inline-math">${math(token.text,false)}</span>`},
       {name:'wikiImage', level:'inline', start:src=>src.indexOf('![['),
         tokenizer(src) {
           const match = /^!\[\[([^\]\n]+)\]\]/.exec(src);

@@ -30,6 +30,14 @@ def main():
     assert sum('blob' in result for result in results)==4,results
     assert sum('error' in result for result in results)==1,results
     print('PASS: Markdown renders local image references, wiki widths, reference images, code isolation and formulas; referenced files load correctly')
+    inline = '<small>出处 **页码**</small>，H<sub>2</sub>O 和 <sup>2</sup>，$x_1$。\n\n<small onclick="alert(1)">注</small>'
+    check = program.rsplit('\nconsole.log(',1)[0]+'\nconsole.log(markdownHtml('+json.dumps(inline)+'));'
+    formatted=subprocess.run([str(NODE),'-'],input=check,capture_output=True,text=True,encoding='utf-8',check=True).stdout
+    assert '<small>出处 <strong>页码</strong></small>' in formatted
+    assert 'H<sub>2</sub>O' in formatted and '<sup>2</sup>' in formatted
+    assert '<span class="markdown-inline-math">' in formatted
+    assert '<small onclick=' not in formatted and '&lt;small onclick=' in formatted
+    print('PASS: safe inline formatting retains its content and attributed tags still use the sanitizer')
     script=(ROOT/'plugins/markdown-math-preview/viewer.html').read_text(encoding='utf-8').split('<script>',1)[1].rsplit('</script>',1)[0]
     syntax=subprocess.run([str(NODE),'--check'],input=script,text=True,encoding='utf-8',capture_output=True)
     assert syntax.returncode==0,syntax.stderr

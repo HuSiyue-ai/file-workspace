@@ -51,7 +51,7 @@ async function resumeReloadedWorkspace(){
       }
     }
     setDirectoryVisible(!!directory.visible,directory.mode,false);
-    document.getElementById('size').value=state.font||'16';preview.style.fontSize=(state.font||'16')+'px';
+    setPreviewFontSize(state.font);
     excerptComments=Array.isArray(state.comments)?state.comments:[];excerptCommentNext=state.nextComment||0;renderExcerptComments();
     if(activeFile?.kind==='markdown'&&['edit','source'].includes(state.mode))await changeDocumentMode(state.mode);
     const restoreScroll=()=>{if(!current())return;document.getElementById('document-area').scrollTop=state.top||0;directoryList.scrollTop=directory.top||0;scheduleExcerptMarkers();};

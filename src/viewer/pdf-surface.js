@@ -1,22 +1,131 @@
-// PDF pages are rasterized locally. Navigation never opens an external browser.
+// PDFium renders nearby pages on demand. Empty pages reserve their original dimensions.
 const pdfSurface=(()=>{
-  const panel=document.getElementById('pdf-view'),image=document.getElementById('pdf-image'),paper=document.getElementById('pdf-paper'),stage=document.getElementById('pdf-stage'),notice=document.getElementById('pdf-message');
-  let doc=null,page=1,epoch=0,paint=0,searchEpoch=0,zoom='fit-width',query='',searching=false,resizeTimer=null,lastWidth=0;
   const el=id=>document.getElementById(id);
+  const panel=el('pdf-view'),stage=el('pdf-stage'),pages=el('pdf-pages');
+  const zoomSelect=el('pdf-zoom'),customZoom=el('pdf-zoom-custom');
+  let doc=null,page=1,rows=[],zoom='fit-width',scale=1,maxWidth=1;
+  let epoch=0,searchEpoch=0,query='',searching=false,frame=0,zoomTimer=0,lastWidth=0;
+  let wanted=[],inFlight=false;
+
   function clear(){
-    ++epoch;++paint;++searchEpoch;doc=null;searching=false;clearTimeout(resizeTimer);resizeTimer=null;panel.hidden=true;image.removeAttribute('src');image.hidden=true;
-    el('pdf-highlights').replaceChildren();el('pdf-results').replaceChildren();el('pdf-results').hidden=true;el('pdf-search-status').textContent='';notice.textContent='';el('pdf-search-button').textContent='搜索';
+    ++epoch;++searchEpoch;cancelAnimationFrame(frame);clearTimeout(zoomTimer);
+    doc=null;page=1;rows=[];wanted=[];retained.clear();frame=0;zoomTimer=0;searching=false;lastWidth=0;
+    panel.hidden=true;
+    pages.replaceChildren();el('pdf-results').replaceChildren();el('pdf-results').hidden=true;
+    el('pdf-search-status').textContent='';el('pdf-search-button').textContent='搜索';
   }
-  function unpack(result){if(result.isError)throw new Error(result.content?.find(x=>x.type==='text')?.text||'PDF 读取失败');return result.structuredContent||{};}
   async function call(action,args={}){
-    if(!doc)throw new Error('PDF 已关闭');
-    return unpack(await request('tools/call',{name:'read_pdf_preview',arguments:{path:doc.path,revision:doc.revision,action,...args}}));
+    const result=await request('tools/call',{name:'read_pdf_preview',arguments:{path:doc.path,revision:doc.revision,action,...args}});
+    if(result.isError)throw new Error(result.content?.find(x=>x.type==='text')?.text||'PDF 读取失败');
+    return result.structuredContent||{};
   }
-  function cssScale(){return zoom==='fit-width'?Math.max(.05,(stage.clientWidth-24)/Math.max(1,doc?.pageWidth||600)):Number(zoom);}
-  function sizePaper(){if(doc){paper.style.width=Math.max(20,Math.floor(doc.pageWidth*cssScale()))+'px';paper.style.aspectRatio=doc.pageWidth+' / '+doc.pageHeight;}}
-  function controls(busy=false){
-    el('pdf-prev').disabled=busy||!doc||page<=1;el('pdf-next').disabled=busy||!doc||page>=doc.pageCount;el('pdf-page').disabled=busy||!doc;
-    el('pdf-page').value=String(page);el('pdf-page-count').textContent='/ '+(doc?.pageCount||'—');el('pdf-zoom').value=zoom;
+  function fitWidth(){return Math.max(.05,(stage.clientWidth-24)/maxWidth);}
+  function setPage(number){
+    if(page!==number){page=number;updateBookmark();}
+    el('pdf-prev').disabled=page<=1;
+    el('pdf-next').disabled=page>=rows.length;
+    if(document.activeElement!==el('pdf-page')||Number(el('pdf-page').value)!==page)el('pdf-page').value=String(page);
+  }
+  function pageAt(y){
+    let low=0,high=rows.length-1;
+    while(low<high){
+      const middle=(low+high)>>1;
+      const paper=rows[middle].paper;
+      if(paper.offsetTop+paper.offsetHeight<y)low=middle+1;
+      else high=middle;
+    }
+    return low;
+  }
+  function schedulePages(){
+    if(!doc||frame)return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      const top=stage.scrollTop,bottom=top+stage.clientHeight;
+      const first=pageAt(top),last=pageAt(bottom);
+      const current=pageAt(top+Math.min(stage.clientHeight*.3,140));
+      setPage(current+1);
+      const candidates=[];
+      for(let i=Math.max(first-1,0);i<=Math.min(last+1,rows.length-1);i++)candidates.push(i);
+      wanted=candidates.sort((a,b)=>Math.abs(a-current)-Math.abs(b-current)).slice(0,12).map(index=>rows[index]);
+      const windowRows=new Set(wanted);
+      for(const row of retained){
+        if(windowRows.has(row))continue;
+        row.paper.replaceChildren();row.key=null;retained.delete(row);
+      }
+      if(!zoomTimer)paintNext();
+    });
+  }
+  const retained=new Set();
+  async function paintNext(){
+    if(!doc||inFlight||zoomTimer)return;
+    const resolution=Math.max(.2,Math.min(4,scale*(window.devicePixelRatio||1)));
+    const key=resolution.toFixed(3)+'|'+query;
+    const row=wanted.find(item=>item.key!==key);
+    if(!row)return;
+    const token=epoch;
+    inFlight=true;
+    try{
+      const data=await call('page',{page:row.number,scale:resolution,query});
+      if(token!==epoch||!wanted.includes(row))return;
+      if(!data.blob||!['image/png','image/jpeg'].includes(data.mimeType))throw new Error('未收到 PDF 页面图像');
+      const image=document.createElement('img'),highlights=document.createElement('div');
+      image.src='data:'+data.mimeType+';base64,'+data.blob;
+      image.alt='PDF 第 '+row.number+' 页';
+      await image.decode();
+      if(token!==epoch||!wanted.includes(row))return;
+      highlights.className='pdf-highlights';
+      for(const box of data.boxes||[]){
+        if(box.length!==4||!box.every(Number.isFinite))continue;
+        const mark=document.createElement('span');
+        [mark.style.left,mark.style.top,mark.style.width,mark.style.height]=box.map(value=>(value*100)+'%');
+        highlights.append(mark);
+      }
+      row.paper.replaceChildren(image,highlights);
+      row.key=key;retained.add(row);
+    }catch(error){
+      if(token!==epoch||!wanted.includes(row))return;
+      const message=document.createElement('p');
+      message.className='pdf-page-error';
+      message.textContent='第 '+row.number+' 页：'+error.message;
+      row.paper.replaceChildren(message);row.key=key;retained.add(row);
+    }finally{
+      inFlight=false;
+      paintNext();
+    }
+  }
+  function goToPage(number){
+    if(!doc)return;
+    const target=Math.max(1,Math.min(rows.length,Math.round(Number(number))||1));
+    stage.scrollTop=rows[target-1].paper.offsetTop-12;
+    setPage(target);
+    schedulePages();
+  }
+  function applyZoom(mode,x=stage.clientWidth/2,y=stage.clientHeight/2){
+    if(!doc)return;
+    const bounds=stage.getBoundingClientRect(),row=rows[pageAt(stage.scrollTop+y)];
+    const before=row.paper.getBoundingClientRect();
+    const rx=(bounds.left+x-before.left)/before.width;
+    const ry=(bounds.top+y-before.top)/before.height;
+    zoom=mode;
+    scale=mode==='fit-width'?fitWidth():mode;
+    pages.style.setProperty('--pdf-scale',scale);
+    const after=row.paper.getBoundingClientRect();
+    stage.scrollLeft+=after.left+rx*after.width-bounds.left-x;
+    stage.scrollTop+=after.top+ry*after.height-bounds.top-y;
+    updateZoomControl();
+    clearTimeout(zoomTimer);
+    zoomTimer=setTimeout(()=>{zoomTimer=0;schedulePages();},150);
+    schedulePages();
+  }
+  function updateZoomControl(){
+    const value=String(zoom);
+    const preset=Array.from(zoomSelect.options).some(option=>option!==customZoom&&option.value===value);
+    customZoom.hidden=preset;
+    if(!preset){customZoom.value=value;customZoom.textContent=Math.round(scale*100)+'%';}
+    zoomSelect.value=value;
+  }
+  function stepZoom(factor,x,y){
+    applyZoom(Math.min(4,Math.max(.2,Math.round(scale*factor*1000)/1000)),x,y);
   }
   function updateBookmark(){
     let current=null;for(const entry of outlineEntries)if(entry.pdfPage<=page)current=entry;
@@ -29,35 +138,40 @@ const pdfSurface=(()=>{
       const level=Math.max(1,Math.min(12,Number(item.level)||1));while(stack.length&&stack.at(-1).level>=level)stack.pop();
       const parent=stack.at(-1);(parent?parent.children:outlineList).append(li);
       if(parent&&!parent.hasChildren){parent.hasChildren=true;parent.li.replaceChildren(parent.details);parent.summary.append(parent.button);parent.details.append(parent.summary,parent.children);parent.entry.details=parent.details;}
-      button.type='button';button.className='outline-link';button.textContent=item.title||'未命名书签';button.title='第 '+item.page+' 页';button.addEventListener('click',()=>renderPage(item.page));li.append(button);details.open=true;
+      button.type='button';button.className='outline-link';button.textContent=item.title||'未命名书签';button.title='第 '+item.page+' 页';button.addEventListener('click',()=>goToPage(item.page));li.append(button);details.open=true;
       const entry={button,details:null,pdfPage:item.page};outlineEntries.push(entry);stack.push({level,li,button,children,details,summary,entry,hasChildren:false});
     }
     outlineMessage.textContent=outlineEntries.length?'':'这个 PDF 没有内置书签。';updateBookmark();
   }
-  async function renderPage(number=page){
-    if(!doc)return;number=Math.max(1,Math.min(doc.pageCount,Number(number)||1));
-    const currentEpoch=epoch,ticket=++paint;page=number;controls(true);sizePaper();image.hidden=true;el('pdf-highlights').replaceChildren();notice.textContent='正在渲染第 '+page+' 页…';notice.classList.remove('error');
-    try{
-      const data=await call('page',{page,scale:Math.max(.2,Math.min(4,cssScale()*(window.devicePixelRatio||1))),query});
-      if(currentEpoch!==epoch||ticket!==paint)return;
-      if(!data.blob||!['image/png','image/jpeg'].includes(data.mimeType))throw new Error('未收到 PDF 页面图像');
-      doc.pageWidth=data.pageWidth;doc.pageHeight=data.pageHeight;sizePaper();
-      image.src='data:'+data.mimeType+';base64,'+data.blob;image.alt='PDF 第 '+page+' 页';image.hidden=false;
-      el('pdf-highlights').replaceChildren();for(const box of data.boxes||[]){
-        if(box.length!==4||!box.every(Number.isFinite))continue;const mark=document.createElement('span');mark.style.left=(box[0]*100)+'%';mark.style.top=(box[1]*100)+'%';mark.style.width=(box[2]*100)+'%';mark.style.height=(box[3]*100)+'%';el('pdf-highlights').append(mark);
-      }
-      notice.textContent='';stage.scrollTop=0;updateBookmark();
-    }catch(e){if(currentEpoch===epoch&&ticket===paint){notice.textContent=e.message;notice.classList.add('error');}}
-    finally{if(currentEpoch===epoch&&ticket===paint)controls(false);}
-  }
-  async function show(data){
-    clear();doc={...data};page=1;zoom='fit-width';query='';panel.hidden=false;el('pdf-page').max=String(doc.pageCount);el('pdf-search').value='';buildOutline(doc.outline);controls();await renderPage(1);
+  function show(data){
+    clear();doc=data;zoom='fit-width';query='';panel.hidden=false;
+    const fragment=document.createDocumentFragment();
+    maxWidth=1;
+    for(let index=0;index<doc.pageCount;index++){
+      const [width,height]=doc.pageSizes?.[index]||[doc.pageWidth,doc.pageHeight];
+      const paper=document.createElement('div');
+      paper.className='pdf-paper';
+      paper.style.setProperty('--pdf-page-width',width+'px');
+      paper.style.aspectRatio=width+' / '+height;
+      paper.setAttribute('aria-label','第 '+(index+1)+' 页');
+      rows.push({number:index+1,paper,key:null});
+      maxWidth=Math.max(maxWidth,width);
+      fragment.append(paper);
+    }
+    pages.append(fragment);
+    scale=fitWidth();
+    pages.style.setProperty('--pdf-scale',scale);
+    lastWidth=stage.clientWidth;
+    stage.scrollTop=stage.scrollLeft=0;
+    el('pdf-page').max=String(rows.length);el('pdf-page-count').textContent='/ '+rows.length;
+    el('pdf-search').value='';
+    buildOutline(doc.outline);setPage(1);updateZoomControl();schedulePages();
   }
   async function search(){
     if(!doc)return;
     if(searching){++searchEpoch;searching=false;el('pdf-search-button').textContent='搜索';el('pdf-search-status').textContent='已停止搜索。';return;}
-    query=el('pdf-search').value.trim();el('pdf-results').replaceChildren();el('pdf-results').hidden=true;
-    if(!query){el('pdf-search-status').textContent='请输入要查找的文字。';await renderPage();return;}
+    query=el('pdf-search').value.trim();schedulePages();el('pdf-results').replaceChildren();el('pdf-results').hidden=true;
+    if(!query){el('pdf-search-status').textContent='请输入要查找的文字。';return;}
     const token=++searchEpoch,currentEpoch=epoch;searching=true;el('pdf-search-button').textContent='停止';let start=1,count=0,total=0,first=null;
     try{
       while(start&&doc&&currentEpoch===epoch&&token===searchEpoch){
@@ -69,19 +183,35 @@ const pdfSurface=(()=>{
         if(count>=200){el('pdf-search-status').textContent+='（仅列出前 200 个命中页）';break;}start=data.nextPage;
       }
       if(!count)el('pdf-search-status').textContent='没有找到文字。扫描图片型 PDF 暂不支持 OCR 搜索。';
-      if(first!==null&&currentEpoch===epoch&&token===searchEpoch)await renderPage(first);
+      if(first!==null&&currentEpoch===epoch&&token===searchEpoch)goToPage(first);
     }catch(e){if(currentEpoch===epoch&&token===searchEpoch)el('pdf-search-status').textContent='搜索失败：'+e.message;}
     finally{if(currentEpoch===epoch&&token===searchEpoch){searching=false;el('pdf-search-button').textContent='搜索';}}
   }
-  el('pdf-prev').addEventListener('click',()=>renderPage(page-1));el('pdf-next').addEventListener('click',()=>renderPage(page+1));
-  el('pdf-page').addEventListener('change',event=>renderPage(event.target.value));
-  el('pdf-page').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();renderPage(event.target.value);}});
-  el('pdf-zoom').addEventListener('change',event=>{zoom=event.target.value;renderPage();});
-  el('pdf-search-form').addEventListener('submit',event=>{event.preventDefault();search();});el('pdf-results').addEventListener('change',event=>renderPage(Number(event.target.value)));
-  image.addEventListener('error',()=>{if(doc){notice.textContent='页面图像无法显示，请刷新重试。';notice.classList.add('error');}});
-  const resizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
-    const width=entries[0]?.contentRect.width;if(!doc||zoom!=='fit-width'||!width||Math.abs(width-lastWidth)<2)return;lastWidth=width;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(doc)renderPage();},220);
-  });resizeObserver?.observe(stage);
-  function dispose(){clear();clearTimeout(resizeTimer);resizeObserver?.disconnect();}
+  el('pdf-prev').addEventListener('click',()=>goToPage(page-1));
+  el('pdf-next').addEventListener('click',()=>goToPage(page+1));
+  el('pdf-page').addEventListener('change',event=>goToPage(event.target.value));
+  el('pdf-page').addEventListener('keydown',event=>{
+    if(event.key==='Enter'){event.preventDefault();goToPage(event.target.value);}
+  });
+  zoomSelect.addEventListener('change',event=>applyZoom(event.target.value==='fit-width'?'fit-width':Number(event.target.value)));
+  el('pdf-zoom-in').addEventListener('click',()=>stepZoom(1.2));
+  el('pdf-zoom-out').addEventListener('click',()=>stepZoom(1/1.2));
+  el('pdf-search-form').addEventListener('submit',event=>{event.preventDefault();search();});
+  el('pdf-results').addEventListener('change',event=>goToPage(event.target.value));
+  stage.addEventListener('scroll',schedulePages,{passive:true});
+  stage.addEventListener('wheel',event=>{
+    if(!doc||!event.ctrlKey)return;
+    event.preventDefault();
+    const bounds=stage.getBoundingClientRect(),pixels=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?stage.clientHeight:1);
+    stepZoom(Math.exp(-Math.max(-300,Math.min(300,pixels))*.002),event.clientX-bounds.left,event.clientY-bounds.top);
+  },{passive:false});
+  const resizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(()=>{
+    if(!doc||Math.abs(stage.clientWidth-lastWidth)<2)return;
+    lastWidth=stage.clientWidth;
+    if(zoom==='fit-width')applyZoom(zoom);
+    else schedulePages();
+  });
+  resizeObserver?.observe(stage);
+  function dispose(){clear();resizeObserver?.disconnect();}
   return {clear,show,dispose};
 })();

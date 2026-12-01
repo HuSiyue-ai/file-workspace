@@ -9,7 +9,7 @@ from directory_writer import create_directory
 from file_reader import selected_anchor
 from file_recycle import file_recycle
 from file_operations import FileCopies, create_file, open_with_default_app, read_copy, reveal_file
-from file_reader import read_file, TEXT
+from file_reader import read_file, HTML, TEXT, WORD
 from file_writer import save_markdown
 from pdf_reader import read_pdf
 from image_reader import IMAGE_TYPES
@@ -36,10 +36,10 @@ UPDATE_TOOL = {'name': 'read_workspace_update', 'title': '重载已安装的插�
 MIME = 'text/html;profile=mcp-app'
 TOOL = {
     'name':'open_markdown_preview','title':'file-workspace',
-    'description':'Open the host-selected PDF, Markdown, image or UTF-8 text file in the unified file-workspace viewer.',
+    'description':'Open the host-selected PDF, Word, Markdown, image or UTF-8 text file in the unified file-workspace viewer.',
     'inputSchema':{'type':'object','properties':{'file':{'type':'object','properties':{'name':{'type':'string'},'resourceUri':{'type':'string'}},'required':['name','resourceUri']}},'required':['file']},
     'annotations':{'readOnlyHint':True,'destructiveHint':False,'openWorldHint':False},
-    '_meta':{'ui':{'resourceUri':URI,'visibility':['app']},'openai/ui':{'entrypoints':[{'type':'file','extensions':['md','markdown','pdf',*[ext[1:] for ext in IMAGE_TYPES],*[ext[1:] for ext in sorted(TEXT)]]}]}}
+    '_meta':{'ui':{'resourceUri':URI,'visibility':['app']},'openai/ui':{'entrypoints':[{'type':'file','extensions':['md','markdown','pdf',*[ext[1:] for ext in IMAGE_TYPES],*[ext[1:] for ext in sorted((TEXT - HTML) | WORD)]]}]}}
 }
 
 IMAGE_TOOL = {'name':'read_markdown_images','title':'读取当前 Markdown 嵌入的本地图片',

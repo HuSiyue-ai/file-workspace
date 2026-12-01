@@ -23,7 +23,11 @@ function updateFileActions(){
   reveal.textContent=typeof workspaceRemoteHost==='function'&&workspaceRemoteHost()?'在文件树中定位':'打开文件所在文件夹';
   exportButton.disabled=fileActionBusy||(typeof treeTransferBusy!=='undefined'&&treeTransferBusy);
   add.title=selectionDraftAvailable?'将文件名和完整路径加入当前聊天草稿，不附加整份文件，不自动发送':'当前窗口没有对话草稿接口，请在聊天旁打开文件后使用';
-  document.getElementById('file-open-host').disabled=fileActionBusy||!hostFileOpenAvailable||!fileActionTarget?.button||(typeof workspaceRemoteHost==='function'&&!!workspaceRemoteHost());
+  const hostOpen=document.getElementById('file-open-host');
+  const remote=typeof workspaceRemoteHost==='function'&&!!workspaceRemoteHost();
+  hostOpen.hidden=!file;
+  hostOpen.disabled=fileActionBusy||!file||!hostFileOpenAvailable||remote;
+  hostOpen.title=remote?'本机 Codex 无法打开 SSH 文件路径':!hostFileOpenAvailable?'当前窗口未提供 Codex 文件打开接口':/\.html?$/i.test(fileActionTarget?.name||'')?'在 Codex 自带的网页预览中打开':'在 Codex 右侧栏打开此文件';
 }
 function closeFileActions(focus=false){
   const target=fileActionTarget;fileActionTarget=null;fileActions.hidden=true;

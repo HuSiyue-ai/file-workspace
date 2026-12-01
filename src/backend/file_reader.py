@@ -10,7 +10,9 @@ from access_policy import checked_path
 MARKDOWN = {'.md', '.markdown'}
 TEXT = {'.txt', '.csv', '.tsv', '.log', '.json', '.yaml', '.yml', '.toml', '.py', '.pyw', '.pyi', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx',
         '.css', '.scss', '.html', '.htm', '.vue', '.sh', '.bash', '.ps1', '.bat', '.cmd', '.tex', '.ini', '.xml', '.c', '.cpp', '.h', '.hpp', '.java', '.go', '.rs', '.sql', '.ipynb', '.bib', '.rst'}
-SUPPORTED = MARKDOWN | TEXT | set(IMAGE_TYPES) | {'.pdf'}
+WORD = {'.docx'}
+HTML = {'.html', '.htm'}
+SUPPORTED = MARKDOWN | TEXT | set(IMAGE_TYPES) | WORD | {'.pdf'}
 MAX_TEXT_BYTES = 8 * 1024 * 1024
 MAX_PICTURE_BYTES = 40 * 1024 * 1024
 
@@ -60,6 +62,10 @@ def read_file(params):
         from pdf_reader import pdf_job
         result={'path':str(path),'name':path.name,'kind':'pdf',**pdf_job(path,{'action':'info'})}
         return {'content':[{'type':'text','text':'已读取 PDF 页数和书签。'}],'structuredContent':result}
+    if suffix in WORD:
+        from word_reader import read_word
+        result = {'path': str(path), 'name': path.name, 'kind': 'word', 'html': read_word(path)}
+        return {'content': [{'type': 'text', 'text': '已读取 Word 正文。'}], 'structuredContent': result}
     picture = suffix in IMAGE_TYPES
     limit = MAX_PICTURE_BYTES if picture else MAX_TEXT_BYTES
     if path.stat().st_size > limit:

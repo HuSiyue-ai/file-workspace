@@ -101,7 +101,7 @@ Mermaid 代码块直接变成文档中的图，不需要另外弹出一个绘图
 
 <p align="center"><a href="images/showcase/retina/07-pdf-2x.jpg"><img src="images/showcase/frames/07-pdf.svg" alt="PDF 查看器：虚构报告、跨页 runtime 搜索与命中高亮" width="600"></a></p>
 
-- 上一页 / 下一页或输入页码跳转，选择适应宽度或固定缩放比例。
+- 滚轮连续翻阅，Ctrl＋滚轮围绕光标缩放，也可使用页码、缩放按钮和「适应宽度」。
 - 在搜索框输入关键词，查看命中页并跳转，页面内显示对应高亮。
 - 点「大纲」查看 PDF 自带书签，按章节定位。
 - 通过独立 PDF 进程渲染；需要可选依赖 `pypdfium2` 与 `Pillow`。
@@ -130,6 +130,8 @@ Mermaid 代码块直接变成文档中的图，不需要另外弹出一个绘图
 - 按文件类型识别支持的语言；普通 UTF-8 文本可直接查看。
 - 高亮资源随插件打包，运行时不请求 CDN。
 - 只读取文本，不运行代码；代码文件编辑可交给外部编辑器。
-- Notebook 当前显示 JSON 原文，Office、音视频等交给宿主打开。
+- Notebook 显示 JSON 原文。Word .docx 支持只读正文、标题、表格和内嵌图片。
+
+右键本地 HTML／HTM，点「在 Codex 右侧栏打开」即可查看网页。单击仍会显示源码。
 
 试用：[Python 示例](../examples/atlas-lab/src/reconstruct.py)。

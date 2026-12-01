@@ -36,8 +36,11 @@ def process(data):
                 dest=bookmark.get_dest();index=dest.get_index() if dest else None
                 if index is not None and 0<=index<count:
                     outline.append({'level':bookmark.level+1,'title':bookmark.get_title()[:300],'page':index+1})
-            with closing(doc[0]) as page:width,height=page.get_size()
-            return {'pageCount':count,'outline':outline,'pageWidth':width,'pageHeight':height}
+            sizes=[doc.get_page_size(index) for index in range(count)]
+            if not all(math.isfinite(value) and value>0 for size in sizes for value in size):
+                raise ValueError('PDF 页面尺寸异常')
+            width,height=sizes[0]
+            return {'pageCount':count,'outline':outline,'pageWidth':width,'pageHeight':height,'pageSizes':sizes}
         number=data.get('page',1)
         if not 1<=number<=count:raise ValueError('页码超出 PDF 范围')
         query=data.get('query','')

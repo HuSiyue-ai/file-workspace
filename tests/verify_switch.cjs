@@ -16,7 +16,7 @@ window.getSelection=()=>({removeAllRanges:()=>selectionCleared++});
 const context={window,document:{createElement:()=>new Element(),getElementById:id=>elements[id],documentElement:{dataset:{}}},
  DOMPurify:{addHook(){},sanitize:s=>s},markdownHtml:text=>{rendered.push(text);return'';},
  pictureSurface:{clear:()=>++cleared,show:(data,name)=>shown.push({data,name})},
- resetSelectedExcerpt(){},clearOutline(){},rebuildOutline(){},cancelPendingFilePreview(){},setSelectionHostCapabilities(){},
+ resetSelectedExcerpt(){},clearOutline(){},rebuildOutline(){},cancelPendingFilePreview(){},setSelectionHostCapabilities(){},ignoreReloadHostFile(){return false;},
  navigationMode:'files',setDirectoryVisible(){},syncDocumentNavigation:(file,preserve)=>navigated.push({file,preserve}),
  setTimeout:fn=>{timers.set(++timerId,fn);return timerId;},clearTimeout:id=>timers.delete(id)};
 vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/../src/viewer/viewer.js','utf8'),context);
@@ -46,8 +46,16 @@ async function main(){
  run("workspaceSession='current-token'");
  const scoped=run("request('tools/call',{name:'list_markdown_directory',arguments:{workspaceSession:'chosen-root-token'}})");
  assert.equal(sent.at(-1).params.arguments.workspaceSession,'chosen-root-token','explicit project root token must not be overwritten by current file token');reply(sent.at(-1),{});await scoped;run('workspaceSession=null');
- const initial=run("loadFile({name:'入口.md',resourceUri:'host:entry'})");
- assert.equal(sent.at(-1).params.name,'read_preview_file');reply(sent.at(-1),{structuredContent:snapshot('入口.md')});await initial;
+ const file={name:'入口.md',resourceUri:'host:entry'};
+ const hostEvent=(method,params)=>{for(const callback of window.events.message)callback({source:parent,data:{jsonrpc:'2.0',method,params}});};
+ const beforeOpen=sent.length;
+ hostEvent('ui/notifications/tool-input',{arguments:{file}});
+ await tick();
+ hostEvent('ui/notifications/tool-result',{structuredContent:{file}});
+ await tick();
+ const reads=sent.slice(beforeOpen).filter(request=>request.params?.name==='read_preview_file');
+ assert.equal(reads.length,1,'the input and result events announce the same file, so read it once');
+ reply(reads[0],{structuredContent:snapshot('入口.md')});await tick();
  assert.equal(elements.title.textContent,'入口.md');assert.equal(navigated.at(-1).preserve,false);
  const old=run("previewPath('C:\\\\notes\\\\old.md')"),oldRequest=sent.at(-1);
  const latest=run("previewPath('C:\\\\notes\\\\new.png')"),latestRequest=sent.at(-1);

@@ -24,7 +24,26 @@ function showTextFile(data){
   if(html!==null){source.innerHTML=html;source.className='code-highlight';}else source.textContent=data.text;
   source.hidden=false;note.hidden=!language;note.textContent=language?language+' · 只读'+(data.text.length>200000?' · 文件较大，显示原文以保持流畅':''):'';
 }
+function showWordFile(data){
+  const word=document.getElementById('word-view');
+  word.innerHTML=DOMPurify.sanitize(data.html,{
+    ALLOWED_TAGS:['p','h1','h2','h3','h4','h5','h6','strong','em','u','s','sub','sup','br','table','tbody','tr','td','img'],
+    ALLOWED_ATTR:['data-word-image-src','alt','colspan'],
+    ADD_URI_SAFE_ATTR:['data-word-image-src'],
+    ALLOW_DATA_ATTR:false,ALLOW_ARIA_ATTR:false
+  });
+  for(const img of word.querySelectorAll('img')){
+    const source=img.getAttribute('data-word-image-src');
+    img.removeAttribute('data-word-image-src');
+    if(/^data:image\/(?:png|jpeg|gif|bmp|webp);base64,[a-z0-9+/]+={0,2}$/i.test(source||''))img.src=source;
+    else img.remove();
+  }
+  if(!word.textContent.trim()&&!word.querySelector('img'))word.textContent='此 Word 文档没有可预览的正文。';
+  word.hidden=false;
+}
 function clearFormatSurfaces(){
+  const word=document.getElementById('word-view');
+  word.hidden=true;word.replaceChildren();
   if(typeof pdfSurface!=='undefined')pdfSurface.clear();
   clearTimeout(csvFilterTimer);csvFilterTimer=null;csvState=null;
   document.getElementById('csv-view').hidden=true;document.getElementById('csv-table').replaceChildren();

@@ -101,7 +101,7 @@ Click a PDF in the tree and keep reading on the same page. Navigate by page numb
 
 <p align="center"><a href="images/showcase/retina/07-pdf-2x.jpg"><img src="images/showcase/frames/07-pdf.svg" alt="PDF reader: a fictional report, highlighted runtime matches, and cross-page search results" width="600"></a></p>
 
-- Move between pages or enter a page number; select fit-to-width or a fixed zoom level.
+- Scroll continuously, or hold Ctrl while scrolling to zoom around the pointer. Page jumps, zoom buttons, and fit-to-width are also available.
 - Search for a word, choose a matching page, and see its occurrences highlighted.
 - Open **Outline** to navigate the document's own bookmarks.
 - Rendering runs in a separate PDF process, with optional `pypdfium2` and `Pillow` dependencies.
@@ -130,6 +130,8 @@ Jump from a document into its implementation. Syntax highlighting distinguishes 
 - Language detection follows the file type; ordinary UTF-8 text is also readable.
 - Highlighting assets ship with the plugin, without runtime CDN requests.
 - Source is read, not executed. Use an external editor to change code files.
-- Notebooks currently show raw JSON; Office files, audio, video, and other unsupported formats are handed to the host.
+- Notebooks show raw JSON. Read-only Word previews support DOCX text, headings, tables, and embedded images.
+
+Right-click a local HTML or HTM file and choose **Open in Codex’s right pane** to see the rendered page. A single click still shows the source.
 
 Try the [Python sample](../examples/atlas-lab/src/reconstruct.py).

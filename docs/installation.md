@@ -2,7 +2,7 @@
 
 [文档首页](README.md) · [English](installation.en.md) · [Linux / SSH](linux-ssh-installation.md) · [遇到问题](troubleshooting.md)
 
-从 1.15.0 或更早版本升级到 1.15.2，安装后请完整退出并重开 Codex 一次，让应用注册新版接口。从 1.15.1 升级可直接点击顶部「重载插件」。详见[刷新与重载](reloading.md)。
+升级到 1.16.0 后，请完整退出并重开 Codex 一次，让应用重新注册 Word 和 HTML 文件的打开方式。详见[刷新与重载](reloading.md)。
 
 ## 先选运行环境
 

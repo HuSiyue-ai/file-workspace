@@ -2,13 +2,11 @@
 
 <h1>让 Codex 的右侧，直接开挂。</h1>
 
-<p align="center"><a href="docs/images/showcase/cover.webp"><img src="docs/images/showcase/frames/cover.svg" alt="file-workspace — Read. Edit. Explore. 概念封面" width="680"></a></p>
-
-<p><strong>文件随手切，图表放大看，Markdown 就地改。</strong></p>
+<p><strong>聊天留在左边，右边翻报告、改 Markdown、开本地网页。</strong></p>
 
 <p>
   <a href="https://github.com/HuSiyue-ai/file-workspace/actions/workflows/check.yml"><img src="https://github.com/HuSiyue-ai/file-workspace/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
-  <a href="https://github.com/HuSiyue-ai/file-workspace/tags"><img src="https://img.shields.io/github/v/tag/HuSiyue-ai/file-workspace?label=version&amp;color=2563eb" alt="Version"></a>
+  <a href="https://github.com/HuSiyue-ai/file-workspace/releases/latest"><img src="https://img.shields.io/github/v/tag/HuSiyue-ai/file-workspace?label=version&amp;color=2563eb" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2563eb" alt="MIT License"></a>
 </p>
 
@@ -16,25 +14,21 @@
 
 <p><a href="#浏览项目">浏览项目</a> · <a href="#编辑与讨论">编辑与讨论</a> · <a href="#多格式阅读">多格式阅读</a> · <a href="#安装">安装</a> · <a href="https://github.com/HuSiyue-ai/file-workspace/issues">反馈</a></p>
 
+<p align="center"><a href="docs/images/showcase/cover.webp"><img src="docs/images/showcase/frames/cover.svg" alt="file-workspace — Read. Edit. Explore. 概念封面" width="680"></a></p>
+
 </div>
 
-## 资料跟得上，灵感才接得住。
+## 刚看出一点门道，又得切出去找文件
 
-一份报告，十几份资料。公式在笔记里，数据在 CSV 里，关键证据又在图片和 PDF 里。你刚有一个想法，就得先找文件、切标签、对照源码，才能把思路接下去。
+你让 Codex 检查一份实验报告。推导在 Markdown，异常数据在 CSV，图放在 PDF 里，最后还得打开本地 HTML 看板。每查一处，就要切出对话找文件，回来再解释自己看到了哪一段。
 
-**file-workspace 把这串动作，收进 Codex 的一个右侧栏。**
+**file-workspace 把项目文件树和预览搬进 Codex 右侧。** 它最早只负责排版 Markdown 公式。现在，从同一棵文件树就能翻报告、核对数据、修改段落，还能把原文和批注一起放进聊天草稿。
 
-- **资料来回翻？** 展开项目文件树，单击文件连着看，目录和阅读上下文留在手边。
-- **公式、图表看不清？** 公式直接排版，流程图内嵌正文，图片放大到细节，PDF 和表格随手查。
-- **读到一半就想改、想问？** 点开当前段落就地编辑；选中证据，补上评论，一起放进聊天草稿。
-
-它最初只是一个 Markdown 公式预览插件。真正用起来后，一个个阅读中的小阻碍推动它长成了今天的工作台：**文件随手切，内容放大看，文档直接改，问题带着证据聊。**
-
-从一份笔记到整个项目，让每一次阅读，都更接近下一步行动。
-
-| 浏览项目 | 编辑与讨论 | 多格式阅读 |
-| :--- | :--- | :--- |
-| [文件树](#文件树连续切换保留上下文) · [文章大纲](#文章大纲按结构阅读长文) | [块编辑](#块编辑只展开正在修改的那一段) · [选区评论](#选区评论把问题放在对应的段落旁) | [公式](#公式让推导回到正文中) · [流程图](#流程图内嵌正文放大看细节) · [图片](#图片从完整构图到局部细节) · [PDF](#pdf读报告查关键词跳书签) · [表格](#csv--tsv先筛选再阅读) · [代码](#代码高亮阅读保持只读) |
+| 手头的事 | 在右侧怎么做 |
+| :--- | :--- |
+| 找资料 | 用[文件树](#文件树连续切换保留上下文)切文件，用[大纲](#文章大纲按结构阅读长文)跳到章节 |
+| 改报告，问具体问题 | [点开一段 Markdown 编辑](#块编辑只展开正在修改的那一段)，或[选中原文加评论](#选区评论把问题放在对应的段落旁) |
+| 对照不同格式 | 连续翻 [PDF](#pdf读报告查关键词跳书签)，读 [Word](#word-文档)，右键打开[本地 HTML](#本地-html)，筛选 [CSV](#csv--tsv先筛选再阅读) |
 
 ## 浏览项目
 
@@ -45,18 +39,17 @@
 <p align="center"><a href="docs/images/showcase/retina/01-tree-2x.jpg"><img src="docs/images/showcase/frames/01-tree.svg" alt="文件树近景：展开笔记分支，区分 Markdown、数据与文件夹图标" width="340"></a></p>
 
 - **单击文件夹**展开 / 收起，**双击文件夹**进入；用 `↑` 返回上级，用定位按钮找到当前文件。
-- 从项目下拉菜单切换根目录；按已加载的名称筛选文件，不扫描整个磁盘。
+- 从项目下拉菜单切换根目录，或固定常用的本地和已配置的 SSH 文件夹。前进、后退可回到本标签里浏览过的目录和文件。
 - 拖动左边界调整目录宽度，收起目录后正文恢复全宽，两侧独立滚动。
-- 右键文件可复制路径、加入聊天或交给宿主打开；右键文件夹可新建子文件夹。双击文件同样交给宿主处理。
+- 右键可复制路径、添加到聊天或在 Codex 右侧栏打开。支持的本机文件也可以用系统默认应用打开。
 
 ### 文章大纲：按结构阅读长文
 
-文件树回答“资料在哪里”，大纲回答“这篇文档讲到哪里”。点击「大纲」，标题按层级展开；点击标题直接跳转到相应位置。
+长篇 Markdown 用「大纲」跳到对应标题，当前章节随正文滚动更新。PDF 也通过大纲查看内置书签。
 
 <p align="center"><a href="docs/images/showcase/retina/10-outline-2x.jpg"><img src="docs/images/showcase/frames/10-outline.svg" alt="文章大纲：多级标题展开、章节定位和当前阅读位置" width="340"></a></p>
 
 - 保留 Markdown 的标题层次，可单独展开章节，也可全部展开 / 折叠。
-- 当前阅读位置随正文滚动更新，长篇报告不必反复拖动滚动条。
 - 大纲与文件树共用可调整宽度的侧栏，随时切换或收起。
 
 ## 编辑与讨论
@@ -72,7 +65,7 @@
 3. 需要调整整篇结构时，切换到「源码」模式；支持撤销 / 重做。
 4. 点击「保存」或按 `Ctrl+S` 才写回文件。外部修改冲突会阻止覆盖，保存前会备份原文件。
 
-图示可见 `**预测位置**` 与 `$e$` 的源码，以及仍保持排版的块级公式。支持编辑已有的 UTF-8 `.md` / `.markdown` 文档。
+支持编辑已有的 UTF-8 `.md` / `.markdown` 文档。
 
 ### 选区评论：把问题放在对应的段落旁
 
@@ -97,7 +90,8 @@
 
 - 支持 `$...$` 行内公式与 `$$...$$` 块级公式。
 - 可以在段落、列表、引用和表格中混排公式。
-- 编辑时仍修改原始 Markdown / LaTeX 源码，渲染结果不替换原文。
+
+超宽行内公式可以单独横向滚动。阅读字号可设为 10–32 px。
 
 试用：[公式笔记](examples/atlas-lab/notes/equations.md)。
 
@@ -129,16 +123,23 @@ Mermaid 代码块直接变成文档中的图，不需要另外弹出一个绘图
 
 ### PDF：读报告、查关键词、跳书签
 
-从文件树点开 PDF，仍在同一个页面中阅读。支持页码跳转、不同缩放比例、书签和跨页文字搜索。
+滚轮连续翻页。需要看清数字、坐标轴或图表时，按住 `Ctrl` 滚动，围绕鼠标指向的位置缩放。也可以输入页码、用书签跳到指定章节，或搜索文字并查看高亮结果。
 
-<p align="center"><a href="docs/images/showcase/retina/07-pdf-2x.jpg"><img src="docs/images/showcase/frames/07-pdf.svg" alt="PDF 查看器：虚构报告、跨页 runtime 搜索与命中高亮" width="600"></a></p>
+<p align="center"><a href="docs/images/showcase/retina/07-pdf-continuous-2x.jpg"><img src="docs/images/showcase/frames/07-pdf-continuous.svg" alt="PDF 连续阅读：上一页末尾、下一页开头和缩放工具" width="560"></a></p>
 
-- 上一页 / 下一页或输入页码跳转，选择适应宽度或固定缩放比例。
-- 在搜索框输入关键词，查看命中页并跳转，页面内显示对应高亮。
-- 点「大纲」查看 PDF 自带书签，按章节定位。
-- 通过独立 PDF 进程渲染；需要可选依赖 `pypdfium2` 与 `Pillow`。
+[试读 Atlas Lab 报告](examples/atlas-lab/reports/benchmark-report.pdf) · [PDF 依赖](docs/installation.md)
 
-试用：[虚构实验报告](examples/atlas-lab/reports/benchmark-report.pdf)。当前 PDF 以图片页面显示，暂不支持选文、OCR、表单填写与 PDF 批注。
+### Word 文档
+
+单击 `.docx`，即可阅读正文、标题、表格和内嵌图片。内容会按栏宽重排。需要编辑或对照原版式时，可右键用系统默认应用打开。
+
+<p align="center"><a href="docs/images/showcase/retina/11-word-2x.jpg"><img src="docs/images/showcase/frames/11-word.svg" alt="Word 只读预览：标题、加粗正文与复核表格" width="580"></a></p>
+
+### 本地 HTML
+
+文件树里右键 `.html` 或 `.htm`，选 **在 Codex 右侧栏打开**，把本地看板或离线报告交给 Codex 网页预览。单击文件仍可查看源码。
+
+<p align="center"><a href="docs/images/showcase/retina/12-html-2x.jpg"><img src="docs/images/showcase/frames/12-html.svg" alt="HTML 右键菜单，焦点位于「在 Codex 右侧栏打开」" width="320"></a></p>
 
 ### CSV / TSV：先筛选，再阅读
 
@@ -162,13 +163,15 @@ Mermaid 代码块直接变成文档中的图，不需要另外弹出一个绘图
 - 按文件类型识别支持的语言；普通 UTF-8 文本可直接查看。
 - 高亮资源随插件打包，运行时不请求 CDN。
 - 只读取文本，不运行代码；代码文件编辑可交给外部编辑器。
-- Notebook 当前显示 JSON 原文，Office、音视频等交给宿主打开。
+- Notebook 当前显示 JSON 原文。
 
 试用：[Python 示例](examples/atlas-lab/src/reconstruct.py)。
 
 ## 安装
 
-**桌面界面主要验证环境：Windows；Linux/SSH 后端已有预览版。** 见 [Linux/SSH 安装指南](docs/linux-ssh-installation.md) 和 [发布记录](docs/releases/1.9.0-linux.1.md)。远程桌面入口与实际右侧渲染仍需按桌面版本验收。 需要 Python **3.12+**、支持本地插件与 MCP App 文件入口的 Codex 桌面端，以及支持 `codex plugin` 的 CLI。文件选择对话框需要 Tkinter；日常使用不需要 Node.js。
+**Windows 桌面版**需要 Python **3.12+**、支持本地插件的 Codex 桌面端和带 `codex plugin` 命令的 CLI。文件选择框需要 Tkinter。
+
+已有安装见[升级指南](docs/installation.md)，服务器端见 [Linux / SSH 指南](docs/linux-ssh-installation.md)。
 
 ### 1. 获取、构建、检查
 
@@ -194,9 +197,9 @@ codex plugin add markdown-math-preview@markdown-preview-local
 
 ### 3. 从右侧打开
 
-完整退出 Codex（包括托盘）后重启。在右侧打开 Markdown 或图片，从「打开」菜单选择应用内查看器 **file-workspace**，然后从文件树继续切换文件。
+完整退出并重开 Codex。在右侧标签栏点「＋ → file-workspace」，选择项目文件夹。也可以在右侧打开一份 Markdown，再从「打开」菜单选择 **file-workspace**。
 
-也可从新标签页的插件工具入口进入空白工作台，再选择项目文件夹；入口依宿主版本而异。安装、升级、回退和卸载步骤见 [安装指南](docs/installation.md)。
+升级到 **1.16.0** 后也需要完整重启一次，让 Codex 重新注册 Word 和 HTML 的打开方式。
 
 <details>
 <summary><strong>启用 PDF 预览</strong></summary>
@@ -243,4 +246,4 @@ python check.py --require-pdf
 
 基于 Marked、KaTeX、Mermaid、DOMPurify、highlight.js 与 pypdfium2 等开源组件构建。由 **HuSiyue-ai** 基于实际需求设计、测试与维护，开发使用 AI 辅助，与 OpenAI 无隶属或背书关系。
 
-封面为 AI 概念插画；功能图使用真实查看器的两倍显示渲染近景与 Mermaid 原生矢量输出，演示项目和数据均为虚构。点击带框配图可查看原始资源，采集方式见配图说明。
+封面为 AI 概念插画。功能图来自真实查看器，使用虚构演示数据。点图可查看原图。

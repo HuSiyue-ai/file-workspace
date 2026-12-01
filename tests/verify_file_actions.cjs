@@ -42,7 +42,13 @@ async function main(){
  assert.ok(params.content[0].text.includes(a.path));assert.ok(!params.content[0].text.includes(b.path));assert.equal(params.content.length,1,'only a path reference, never implicit file contents');
  resolve({});await adding;deferred=null;
  context.selectionDraftAvailable=false;show();assert.equal(elements['file-add-chat'].disabled,true);await context.performFileAction('chat');assert.equal(messages.length,1);
- context.selectionDraftAvailable=true;show(b);await elements['file-open-host'].emit('click');assert.equal(opened,b.path);
+ context.selectionDraftAvailable=true;
+ const html={...b,name:'复习 页.HTM',path:b.path.replace('other.png','复习 页.HTM')};
+ nodes.set(key(html.path),html);show(html);
+ assert.equal(elements['file-open-host'].hidden,false);assert.equal(elements['file-open-host'].disabled,false);
+ assert.match(elements['file-open-host'].title,/网页预览/);
+ await elements['file-open-host'].emit('click');assert.equal(opened,html.path);
+ show(b);await elements['file-open-host'].emit('click');assert.equal(opened,b.path);
  show(a);nodes.delete(key(a.path));await context.performFileAction('chat');assert.equal(messages.length,1,'stale menu cannot act on removed entries');nodes.set(key(a.path),a);
  show();await elements['file-actions'].emit('keydown',{key:'End'});assert.equal(document.activeElement,elements['file-delete']);
  await elements['file-actions'].emit('keydown',{key:'ArrowDown'});assert.equal(document.activeElement,elements['file-copy-path']);

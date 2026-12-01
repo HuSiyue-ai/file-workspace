@@ -2,13 +2,11 @@
 
 <h1>Give Codex a sidebar superpower.</h1>
 
-<p align="center"><a href="docs/images/showcase/cover.webp"><img src="docs/images/showcase/frames/cover.svg" alt="file-workspace — Read. Edit. Explore. Concept cover" width="680"></a></p>
-
-<p><strong>Switch files. Inspect details. Edit Markdown. Keep ideas moving.</strong></p>
+<p><strong>Read reports, edit Markdown, and open local pages alongside the conversation.</strong></p>
 
 <p>
   <a href="https://github.com/HuSiyue-ai/file-workspace/actions/workflows/check.yml"><img src="https://github.com/HuSiyue-ai/file-workspace/actions/workflows/check.yml/badge.svg?branch=main" alt="Checks"></a>
-  <a href="https://github.com/HuSiyue-ai/file-workspace/tags"><img src="https://img.shields.io/github/v/tag/HuSiyue-ai/file-workspace?label=version&amp;color=2563eb" alt="Version"></a>
+  <a href="https://github.com/HuSiyue-ai/file-workspace/releases/latest"><img src="https://img.shields.io/github/v/tag/HuSiyue-ai/file-workspace?label=version&amp;color=2563eb" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2563eb" alt="MIT License"></a>
 </p>
 
@@ -16,25 +14,21 @@
 
 <p><a href="#browse-your-project">Browse</a> · <a href="#edit-and-discuss">Edit & discuss</a> · <a href="#read-each-format">File previews</a> · <a href="#installation">Install</a> · <a href="https://github.com/HuSiyue-ai/file-workspace/issues">Feedback</a></p>
 
+<p align="center"><a href="docs/images/showcase/cover.webp"><img src="docs/images/showcase/frames/cover.svg" alt="file-workspace — Read. Edit. Explore. Concept cover" width="680"></a></p>
+
 </div>
 
-## Keep your files in step with your ideas.
+## How many windows does it take to check one finding?
 
-One report. A dozen supporting files. Equations in notes, measurements in a CSV, evidence in images and PDFs. An idea arrives - then you have to find a file, switch tabs, and compare source before you can follow it through.
+Ask Codex to review an experiment and the evidence scatters. The explanation is in Markdown, the outlier is in a CSV, and the chart is in a PDF. Each time you switch windows to verify something, you have to find your place in the conversation again.
 
-**file-workspace puts that whole sequence in one Codex sidebar.**
+**file-workspace puts the project tree and previews alongside the conversation.** It began as a Markdown math viewer and grew to cover the files you reach for while reviewing, writing, and asking follow-up questions.
 
-- **Jumping between documents?** Open the project tree and click through files, keeping folders and reading context within reach.
-- **Struggling to inspect the details?** Read typeset math, inline diagrams, zoomable images, searchable PDFs, and filterable tables.
-- **Ready to change a passage or ask a better question?** Edit the active block in place. Select the evidence, add your comment, and bring both into a chat draft.
-
-It started as a Markdown equation preview. Everyday reading friction gradually shaped it into a workspace: **switch files, inspect details, edit the document, and discuss the evidence.**
-
-From a single note to an entire project, turn reading into the next useful action.
-
-| Browse your project | Edit and discuss | Read each format |
-| :--- | :--- | :--- |
-| [File tree](#file-tree-switch-files-without-losing-context) · [Outline](#outline-navigate-the-structure-of-a-document) | [Block editing](#block-editing-reveal-only-the-source-you-need) · [Comments](#selection-comments-keep-a-question-with-its-passage) | [Math](#math-keep-the-derivation-in-the-document) · [Diagrams](#diagrams-inline-readable-and-zoomable) · [Images](#images-from-the-full-frame-to-the-details) · [PDF](#pdf-search-the-report-jump-to-a-bookmark) · [Tables](#csv--tsv-filter-first-then-read) · [Code](#code-highlighted-and-read-only) |
+| When you need to | Use the sidebar to |
+| :--- | :--- |
+| Find your place | Switch files in the [tree](#file-tree-switch-files-without-losing-context) or jump to a section with the [outline](#outline-navigate-the-structure-of-a-document) |
+| Change a passage or ask about it | [Edit one Markdown block](#block-editing-reveal-only-the-source-you-need) or [quote it with a comment](#selection-comments-keep-a-question-with-its-passage) |
+| Check supporting files | Scroll a [PDF](#pdf-search-the-report-jump-to-a-bookmark), read [Word](#word-documents), open [local HTML](#local-html), or filter a [CSV](#csv--tsv-filter-first-then-read) |
 
 ## Browse your project
 
@@ -45,18 +39,17 @@ Notes, data, figures, and reports sit together in the project tree. Single-click
 <p align="center"><a href="docs/images/showcase/retina/01-tree-2x.jpg"><img src="docs/images/showcase/frames/01-tree.svg" alt="File tree: expanded notes and distinct file icons at two-times display resolution" width="340"></a></p>
 
 - **Click a folder** to expand or collapse it; **double-click** to enter. Use `↑` to go up, or the locate button to find the active file.
-- Switch roots through the project menu. Filtering searches loaded names rather than scanning your whole drive.
+- Switch roots from the project menu or pin local and configured SSH folders. Back and Forward revisit files and folders opened in the tab.
 - Drag the divider to resize the tree; collapse it to restore the document's full width. Both areas scroll independently.
-- Right-click to copy a path, add a file to chat, or open it through the host. Create subfolders from a folder's menu. Double-clicking a file also hands it to the host.
+- Right-click to copy a path, add a file to chat, or open it in the Codex right pane. Supported local files can also open in their default app.
 
 ### Outline: navigate the structure of a document
 
-The tree shows where your material lives; the outline shows where you are inside it. Open **Outline** to browse headings by level and jump straight to a section.
+Open **Outline** to browse a long Markdown document by heading. The current section follows your scroll position. The same panel shows PDF bookmarks.
 
 <p align="center"><a href="docs/images/showcase/retina/10-outline-2x.jpg"><img src="docs/images/showcase/frames/10-outline.svg" alt="Document outline: expanded heading hierarchy and current reading location" width="340"></a></p>
 
 - Expand individual sections or expand / collapse the entire heading hierarchy.
-- The active section follows your reading position as the document scrolls.
 - The outline shares the resizable sidebar with the file tree; switch or hide it whenever needed.
 
 ## Edit and discuss
@@ -72,7 +65,7 @@ The tree shows where your material lives; the outline shows where you are inside
 3. Use **Source** mode for whole-document changes. Undo and redo are supported.
 4. Click **Save** or press `Ctrl+S` to write to disk. An external-change conflict prevents an overwrite; the original file is backed up before saving.
 
-The screenshot shows `**预测位置**` and `$e$` as source while the display equation stays rendered. Editing supports existing UTF-8 `.md` / `.markdown` documents.
+Editing supports existing UTF-8 `.md` / `.markdown` documents.
 
 ### Selection comments: keep a question with its passage
 
@@ -97,7 +90,8 @@ Inline equations flow with the sentence; display equations get their own space. 
 
 - Use `$...$` for inline math and `$$...$$` for display math.
 - Mix equations into paragraphs, lists, blockquotes, and tables.
-- Edit the original Markdown / LaTeX source; rendered output does not replace the document text.
+
+Wide inline equations scroll horizontally. Set a reading font size between 10 and 32 px.
 
 Try the [equation notes](examples/atlas-lab/notes/equations.md).
 
@@ -129,16 +123,23 @@ The [alpine sample](examples/atlas-lab/figures/alpine-lake.webp) is AI-generated
 
 ### PDF: search the report, jump to a bookmark
 
-Click a PDF in the tree and keep reading on the same page. Navigate by page number, zoom level, bookmark, or a cross-page text search.
+Scroll continuously across page breaks. Hold `Ctrl` and scroll to zoom around the pointer. Jump by page number or bookmark, or search the text and open a highlighted match.
 
-<p align="center"><a href="docs/images/showcase/retina/07-pdf-2x.jpg"><img src="docs/images/showcase/frames/07-pdf.svg" alt="PDF reader: a fictional report, highlighted runtime matches, and cross-page search results" width="600"></a></p>
+<p align="center"><a href="docs/images/showcase/retina/07-pdf-continuous-2x.jpg"><img src="docs/images/showcase/frames/07-pdf-continuous.svg" alt="Continuous PDF reading at 75 percent zoom, with parts of two pages visible" width="560"></a></p>
 
-- Move between pages or enter a page number; select fit-to-width or a fixed zoom level.
-- Search for a word, choose a matching page, and see its occurrences highlighted.
-- Open **Outline** to navigate the document's own bookmarks.
-- Rendering runs in a separate PDF process, with optional `pypdfium2` and `Pillow` dependencies.
+[Try the Atlas Lab report](examples/atlas-lab/reports/benchmark-report.pdf) · [PDF dependencies](docs/installation.en.md)
 
-Try the [fictional benchmark report](examples/atlas-lab/reports/benchmark-report.pdf). Pages are displayed as images; PDF text selection, OCR, forms, and annotations are not supported.
+### Word documents
+
+Click a `.docx` file to read its headings, text, tables, and embedded images. The preview reflows to fit the pane. To edit or inspect the original layout, open the file in its default app.
+
+<p align="center"><a href="docs/images/showcase/retina/11-word-2x.jpg"><img src="docs/images/showcase/frames/11-word.svg" alt="Word preview with a review checklist, formatted text, and a table" width="580"></a></p>
+
+### Local HTML
+
+Right-click an `.html` or `.htm` file and select **Open in Codex’s right pane** to hand the local page to Codex’s web preview. Single-click the file to read its source in file-workspace.
+
+<p align="center"><a href="docs/images/showcase/retina/12-html-2x.jpg"><img src="docs/images/showcase/frames/12-html.svg" alt="Context menu with Open in Codex’s right pane focused" width="320"></a></p>
 
 ### CSV / TSV: filter first, then read
 
@@ -162,16 +163,15 @@ Jump from a document into its implementation. Syntax highlighting distinguishes 
 - Language detection follows the file type; ordinary UTF-8 text is also readable.
 - Highlighting assets ship with the plugin, without runtime CDN requests.
 - Source is read, not executed. Use an external editor to change code files.
-- Notebooks currently show raw JSON; Office files, audio, video, and other unsupported formats are handed to the host.
+- Notebooks show raw JSON.
 
 Try the [Python sample](examples/atlas-lab/src/reconstruct.py).
 
 ## Installation
 
-A [Linux/SSH preview](docs/linux-ssh-installation.md) is available. Its server backend is tested; desktop SSH discovery and actual side-panel rendering still require manual verification.
+**Windows desktop** requires Python **3.12+**, Codex desktop with local plugin support, and a CLI with the `codex plugin` command. Native file dialogs use Tkinter.
 
-
-**Primary tested environment: Windows.** Requires Python **3.12+**, Codex desktop with local plugins and MCP App file entries, and a CLI supporting `codex plugin`. Native dialogs require Tkinter. Node.js is not required for everyday use.
+For an existing installation, see the [upgrade guide](docs/installation.en.md). For a server, see the [Linux / SSH guide](docs/linux-ssh-installation.en.md).
 
 ### 1. Clone, build, and check
 
@@ -197,9 +197,9 @@ The display name is **file-workspace**. Commands retain the legacy internal ID f
 
 ### 3. Open it in the sidebar
 
-Fully quit Codex, including the tray process, then restart. Open a Markdown file or image in the sidebar and choose the in-app **file-workspace** viewer from its **Open** menu. Use the tree to continue browsing.
+Quit and reopen Codex. Select **+ → file-workspace** in the tab bar and choose a project folder, or open a Markdown file and select **file-workspace** from its **Open** menu.
 
-Alternatively, enter a blank workspace through the plugin tool entry on a new tab and choose a project folder. Entry placement varies by host version. See the [installation guide](docs/installation.md) for updates, rollback, and uninstall steps.
+When upgrading to **1.16.0**, restart once to refresh the Word and HTML file registrations.
 
 <details>
 <summary><strong>Enable PDF previews</strong></summary>
@@ -223,9 +223,7 @@ See [support and limitations](docs/limitations.md) for format and size limits. T
 
 ## Documentation and development
 
-[Installation](docs/installation.md) · [Limitations](docs/limitations.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Visual assets](docs/visuals.md)
-
-Detailed guides are currently in Chinese. This README covers everyday use and installation in English.
+[Installation](docs/installation.en.md) · [Limitations](docs/limitations.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Visual assets](docs/visuals.md)
 
 <details>
 <summary><strong>Run development checks</strong></summary>
@@ -248,4 +246,4 @@ Without PDF dependencies, run `python check.py` for the other checks. `python de
 
 Built with Marked, KaTeX, Mermaid, DOMPurify, highlight.js, pypdfium2, and other open-source components. Designed, tested, and maintained by **HuSiyue-ai** around everyday needs, with AI-assisted development. Not affiliated with or endorsed by OpenAI.
 
-The cover is AI-generated concept artwork. Feature visuals use two-times display rendering of the real viewer in an isolated demo host, plus native Mermaid SVG output. They use a fictional project and data. Click a framed image to view its original; see the visual asset notes for capture details.
+The cover is AI-generated concept artwork. Feature images show the actual viewer with fictional demo files. Click an image to open its original.

@@ -47,6 +47,9 @@ class PdfTests(unittest.TestCase):
         data=read_file(self.params())['structuredContent']
         self.assertEqual(data['kind'],'pdf');self.assertEqual(data['pageCount'],3)
         self.assertEqual([item['page'] for item in data['outline']],[1,2,3]);self.assertEqual(data['outline'][1]['level'],2)
+        self.assertEqual(len(data['pageSizes']),3)
+        self.assertLess(data['pageSizes'][0][0],data['pageSizes'][0][1])
+        self.assertGreater(data['pageSizes'][2][0],data['pageSizes'][2][1])
 
     def test_real_page_render_highlights_and_mixed_sizes(self):
         data=read_pdf(self.params(page=1,scale=1,query='Robotics'))['structuredContent']

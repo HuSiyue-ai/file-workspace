@@ -231,10 +231,10 @@ async function openDirectoryFile(node){
   cancelPendingFilePreview();
   if(typeof workspaceRemoteHost==='function'&&workspaceRemoteHost()){await previewPath(node.path);directoryNotice('远程文件在当前页预览；本机应用不能直接打开服务器路径。');return;}
   if(!hostFileOpenAvailable){directoryNotice('当前窗口不支持另开文件，单击仍可在本页预览。',true);return;}
-  if(node.opening)return;node.opening=true;node.button.disabled=true;
+  if(node.opening)return;node.opening=true;if(node.button)node.button.disabled=true;
   try{await request('openai/files/open',{path:node.path});directoryNotice('已交给应用打开：'+node.name);}
   catch(error){directoryNotice('打开失败：'+error.message,true);}
-  finally{node.opening=false;if(node.button.isConnected)node.button.disabled=false;}
+  finally{node.opening=false;if(node.button?.isConnected)node.button.disabled=false;}
 }
 function visibleDirectoryNodes(){
   const result=[];

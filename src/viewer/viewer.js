@@ -3,6 +3,7 @@ const preview = document.getElementById('preview'), status = document.getElement
 let activeFile = null, anchorFile=null, sourceText = '', nextId = 0, readGeneration = 0, viewerDisposed=false;
 let hostFileOpenAvailable = false;
 let workspaceSession=null, loadingPreviewPath=null;
+let loadingHostResource=null;
 let viewerHostInitialization=null;
 const workspaceResume=(()=>{try{return JSON.parse(document.getElementById('workspace-resume')?.textContent||'null');}catch{return null;}})();
 function workspaceRemoteHost(){return typeof anchorFile!=='undefined'?anchorFile?.host||'':'';}
@@ -68,6 +69,37 @@ async function loadImages(generation) {
     }catch(e){if(generation===readGeneration)for(const source of sources)fail(source,e.message);}
   }
 }
+let mathLayoutFrame=0;
+function scheduleMathLayout(){
+  if(!window.requestAnimationFrame||mathLayoutFrame||viewerDisposed)return;
+  mathLayoutFrame=window.requestAnimationFrame(()=>{
+    mathLayoutFrame=0;
+    if(viewerDisposed||preview.hidden)return;
+    const formulas=[...preview.querySelectorAll('.markdown-inline-math,.katex-display')];
+    // Ignore the two clipped pixels of KaTeX's accessibility layer.
+    const overflowing=formulas.map(formula=>formula.scrollWidth>formula.clientWidth+2);
+    for(const [index,formula] of formulas.entries()){
+      const scrollable=overflowing[index];
+      if(formula.classList.contains('math-scrollable')===scrollable)continue;
+      formula.classList.toggle('math-scrollable',scrollable);
+      if(scrollable){
+        formula.tabIndex=0;
+        formula.title='可横向滚动查看公式';
+      }else{
+        formula.removeAttribute('tabindex');
+        formula.removeAttribute('title');
+      }
+    }
+  });
+}
+let observedMathWidth;
+const mathLayoutObserver=typeof ResizeObserver==='function'?new ResizeObserver(([entry])=>{
+  const width=entry.contentRect.width;
+  if(width===observedMathWidth)return;
+  observedMathWidth=width;
+  scheduleMathLayout();
+}):null;
+mathLayoutObserver?.observe(preview);
 let mathFontCheck;
 function detectMathFontFallback(){
   if(mathFontCheck||!document.fonts||!preview.querySelector('.katex'))return;
@@ -80,7 +112,7 @@ function detectMathFontFallback(){
   // KaTeX emits private-use glyphs, which an ordinary fallback font cannot draw.
   mathFontCheck=Promise.all(fonts.map(face=>face.load())).catch(()=>{
     if(!viewerDisposed)document.documentElement.dataset.mathRenderer='mathml';
-  });
+  }).then(scheduleMathLayout);
 }
 function render(text,generation,preserveBlocks=false) {
   sourceText=text;document.getElementById('source').textContent=text;
@@ -96,6 +128,7 @@ function render(text,generation,preserveBlocks=false) {
   });
   preview.replaceChildren(...blocks);
   detectMathFontFallback();
+  scheduleMathLayout();
   if(typeof highlightMarkdownCode==='function')highlightMarkdownCode(preview);
   if(typeof renderMermaidBlocks==='function')renderMermaidBlocks(preview,preserveBlocks);
   rebuildOutline();
@@ -158,7 +191,7 @@ function clearPreviewSurfaces(){
   document.getElementById('picture-view').hidden=true;
 }
 function isPreviewData(data){
-  return !!data?.path&&['markdown','image','text','pdf'].includes(data.kind);
+  return !!data?.path&&['markdown','image','text','pdf','word'].includes(data.kind);
 }
 async function displayReadPreview(data,generation,preserveDirectory,position=null,clear=true){
   if(clear)clearPreviewSurfaces();
@@ -173,6 +206,7 @@ async function displayReadPreview(data,generation,preserveDirectory,position=nul
   if(!markdown&&data.kind!=='pdf'&&navigationMode==='outline')setDirectoryVisible(true,'files');
   if(data.kind==='pdf'){await pdfSurface.show(data);if(generation!==readGeneration)return;}
   else if(data.kind==='image'){document.getElementById('picture-view').hidden=false;pictureSurface.show(data,data.name);}
+  else if(data.kind==='word'){showWordFile(data);}
   else if(markdown){preview.hidden=false;render(data.text,generation);}
   else{sourceText=data.text;if(typeof showTextFile==='function')showTextFile(data);else{document.getElementById('source').textContent=data.text;document.getElementById('source').hidden=false;}}
   if(typeof syncEditorControls==='function')syncEditorControls();
@@ -219,9 +253,11 @@ async function previewPath(path,preserveDirectory=true,refresh=false){
     if(generation===readGeneration)loadingPreviewPath=null;
   }
 }
-async function loadFile(file){
+async function loadFile(file,session=workspaceSession){
   if(!file?.resourceUri||viewerDisposed)return;
   if(typeof confirmEditorNavigation==='function'&&!await confirmEditorNavigation())return;
+  if(viewerDisposed)return;
+  workspaceSession=session;
   cancelPendingFilePreview();anchorFile=file;activeFile=null;
   document.getElementById('title').textContent=file.name||'file-workspace';
   const opened=await previewPath(null,false);
@@ -229,9 +265,25 @@ async function loadFile(file){
   if(opened&&typeof recordWorkspaceLocation==='function')recordWorkspaceLocation();
   return opened;
 }
+async function loadHostFile(file){
+  const uri=file?.resourceUri;
+  if(!uri||viewerDisposed||loadingHostResource?.uri===uri||ignoreReloadHostFile(file))return;
+  // Codex can announce the same opening through both tool notifications.
+  const operation={uri};
+  loadingHostResource=operation;
+  try{
+    await loadFile(file,null);
+  }catch(cause){
+    if(!viewerDisposed&&loadingHostResource===operation)error(cause.message);
+  }finally{
+    if(loadingHostResource===operation)loadingHostResource=null;
+  }
+}
 function teardownViewer(){
   if(typeof cancelWorkspacePicker==='function')cancelWorkspacePicker();
   if(viewerDisposed)return;viewerDisposed=true;++readGeneration;
+  mathLayoutObserver?.disconnect();
+  if(mathLayoutFrame)window.cancelAnimationFrame(mathLayoutFrame);
   if(typeof clearFormatSurfaces==='function')clearFormatSurfaces();
   if(typeof persistEditorDraft==='function')persistEditorDraft();
   if(typeof pdfSurface!=='undefined')pdfSurface.dispose?.();
@@ -244,8 +296,8 @@ window.addEventListener('message',event=>{
   if(event.source!==window.parent||event.data?.jsonrpc!=='2.0')return;
   const message=event.data;
   if(message.id!=null&&!message.method){const waiter=pending.get(message.id);if(waiter){pending.delete(message.id);clearTimeout(waiter.timeout);message.error?waiter.reject(new Error(message.error.message)):waiter.resolve(message.result);}return;}
-  if(message.method==='ui/notifications/tool-input'&&message.params?.arguments?.file&&!ignoreReloadHostFile(message.params.arguments.file)){workspaceSession=null;loadFile(message.params.arguments.file);}
-  if(message.method==='ui/notifications/tool-result'&&!activeFile&&message.params?.structuredContent?.file&&!ignoreReloadHostFile(message.params.structuredContent.file)){workspaceSession=null;loadFile(message.params.structuredContent.file);}
+  if(message.method==='ui/notifications/tool-input')void loadHostFile(message.params?.arguments?.file);
+  if(message.method==='ui/notifications/tool-result'&&!activeFile)void loadHostFile(message.params?.structuredContent?.file);
   if(message.method==='ui/notifications/host-context-changed')theme(message.params);
   if(message.method==='notifications/resources/updated'&&message.params?.uri===anchorFile?.resourceUri){
     if(typeof editorSession!=='undefined'&&editorSession)editorNotice('原文件可能已更新，编辑内容已保留；保存前会检查版本。');
@@ -253,7 +305,6 @@ window.addEventListener('message',event=>{
   }
   if(message.id!=null){if(['ping','ui/resource-teardown'].includes(message.method)){if(message.method==='ui/resource-teardown')teardownViewer();send({id:message.id,result:{}});}else send({id:message.id,error:{code:-32601,message:'Method not found'}});}
 });
-document.getElementById('size').addEventListener('change',event=>preview.style.fontSize=event.target.value+'px');preview.style.fontSize='16px';
 document.getElementById('refresh').addEventListener('click',()=>{
   cancelPendingFilePreview();
   if(activeFile)previewPath(activeFile.path,true,true);

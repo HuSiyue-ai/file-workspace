@@ -53,12 +53,14 @@ async function main(){
    directoryNodes:new Map(),cancelWorkspaceHome(){},setWorkspaceRootChoices(){},rebuildProjectRootMenu(){},
    setDirectoryVisible(){},showEmptyWorkspace(){},renderDirectory(){},preview:{style:{}},renderExcerptComments(){},
    excerptComments:[],excerptCommentNext:0,scheduleExcerptMarkers(){},requestAnimationFrame(){},theme(){},
+   setPreviewFontSize:size=>{context.preview.style.fontSize=size+'px';},
    directoryList:{scrollTop:0},loadDirectory:async path=>{states.push(path);return false;}});
  const restore=async()=>{
-   test.run("pluginResumeState={schema:1,anchorFile:{kind:'directory',path:'C:/project'},workspaceSession:'stale',directory:{visible:true,mode:'files'}}");
+   test.run("pluginResumeState={schema:1,anchorFile:{kind:'directory',path:'C:/project'},workspaceSession:'stale',font:'11',directory:{visible:true,mode:'files'}}");
    await test.run('resumeReloadedWorkspace()');
  };
  await restore();
+ assert.equal(context.preview.style.fontSize,'11px','restore a custom reading font size');
  assert.deepEqual(states,[undefined],'retry the default root after an earlier reload left the tree empty');
  assert.match(test.el('plugin-update-status').textContent,/文件树未能完整恢复/);
  context.loadDirectory=async()=>true;

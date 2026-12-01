@@ -2,7 +2,7 @@
 
 [Documentation](README.en.md) · [简体中文](installation.md) · [Linux / SSH](linux-ssh-installation.en.md) · [Troubleshooting](troubleshooting.en.md)
 
-When upgrading from 1.15.0 or earlier to 1.15.2, quit and reopen Codex once after installation to register the new tools. When upgrading from 1.15.1, select **Reload Plugin** in the current file-workspace tab.
+After upgrading to 1.16.0, quit and reopen Codex once to refresh the Word and HTML file registrations.
 
 ## Choose the runtime host
 

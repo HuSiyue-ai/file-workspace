@@ -19,8 +19,8 @@ def main():
             path=filedialog.askdirectory(parent=root,title='file-workspace — '+title,mustexist=True)
         else:
             path = filedialog.askopenfilename(parent=root, title='file-workspace — 打开文件',
-            filetypes=[('PDF、Markdown、图片和文本', ' '.join('*'+suffix for suffix in sorted(SUPPORTED))),
-                       ('PDF', '*.pdf'),('Markdown', '*.md *.markdown'),
+            filetypes=[('PDF、Word、Markdown、图片和文本', ' '.join('*'+suffix for suffix in sorted(SUPPORTED))),
+                       ('PDF', '*.pdf'),('Word', '*.docx'),('Markdown', '*.md *.markdown'),
                        ('图片', '*.png *.jpg *.jpeg *.gif *.webp *.svg *.bmp *.ico *.avif'),
                        ('所有文件', '*.*')])
         result = {'path': path} if path else {'cancelled': True}

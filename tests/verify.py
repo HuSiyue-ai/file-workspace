@@ -26,7 +26,9 @@ def verify():
     assert len(responses)==5 and not run.stderr
     assert responses[0]['result']['protocolVersion']=='2025-11-25'
     tool=responses[1]['result']['tools'][0]
-    assert {'md','markdown','png','jpeg'}.issubset(tool['_meta']['openai/ui']['entrypoints'][0]['extensions'])
+    extensions = set(tool['_meta']['openai/ui']['entrypoints'][0]['extensions'])
+    assert {'md','markdown','png','jpeg','docx'}.issubset(extensions)
+    assert not extensions.intersection({'html','htm'})
     assert tool['_meta']['ui']['visibility']==['app']
     assert responses[1]['result']['tools'][1]['name']=='read_markdown_images'
     assert responses[1]['result']['tools'][1]['_meta']['ui']['visibility']==['app']
